@@ -420,9 +420,140 @@
   .foot-mail svg { width:20px; height:20px; flex:none; }
   .foot-mail span { min-width:0; }
   @media (max-width:520px) { .foot-cols { grid-template-columns:repeat(2,minmax(0,1fr)); } .foot-company { grid-column:1 / -1; } }
+
+  /* ---------- Animated Waitlist CTA ---------- */
+  @property --wl-angle {
+    syntax: "<angle>";
+    initial-value: 0deg;
+    inherits: false;
+  }
+  .hero .cta.wl-cta {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    min-width: 222px;
+    justify-content: center;
+    padding: 0 26px;
+    transition: transform .25s cubic-bezier(.22,1,.36,1), box-shadow .3s ease, background .35s ease, min-width .35s ease;
+  }
+  .hero .cta.wl-cta::before {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border-radius: 14px;
+    background: conic-gradient(from var(--wl-angle, 0deg), #0a6cff, #38bdf8, #818cf8, #0a6cff);
+    opacity: 0;
+    z-index: -2;
+    transition: opacity .3s ease;
+  }
+  .hero .cta.wl-cta::after {
+    content: "";
+    position: absolute;
+    inset: 2px;
+    border-radius: 10px;
+    background: #0b0b0d;
+    z-index: -1;
+    transition: background .35s ease;
+  }
+  .wl-fill {
+    position: absolute;
+    inset: 2px;
+    border-radius: 10px;
+    background: linear-gradient(90deg, rgba(10,108,255,.36), rgba(56,189,248,.46), rgba(129,140,248,.42));
+    transform-origin: left center;
+    transform: scaleX(0);
+    opacity: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .hero .cta.wl-cta.is-loading .wl-fill {
+    opacity: 1;
+    animation: wlProgress 4s cubic-bezier(.25,.6,.35,1) forwards;
+  }
+  .wl-sheen {
+    position: absolute;
+    top: 0; left: -65%; width: 55%; height: 100%;
+    background: linear-gradient(105deg, transparent 10%, rgba(255,255,255,.35) 50%, transparent 90%);
+    transform: skewX(-20deg);
+    opacity: 0;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .hero .cta.wl-cta.is-loading .wl-sheen {
+    opacity: 1;
+    animation: wlSheen 1.25s ease-in-out infinite;
+  }
+  .wl-inner {
+    position: relative;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 11px;
+    white-space: nowrap;
+  }
+  .wl-label {
+    display: inline-block;
+    transition: opacity .18s ease, transform .18s ease;
+  }
+  .wl-label.swapping { opacity: 0; transform: translateY(-4px); }
+  .wl-icon { display: inline-flex; align-items: center; justify-content: center; flex: none; }
+  .hero .cta.wl-cta .wl-arrow { width: 19px; height: 19px; transition: transform .22s ease; }
+  .hero .cta.wl-cta:hover:not(.is-loading):not(.is-done) .wl-arrow { transform: translateX(4px); }
+  .hero .cta.wl-cta .wl-spin { width: 21px; height: 21px; animation: wlSpin .85s linear infinite; }
+  .hero .cta.wl-cta:hover .wl-spin,
+  .hero .cta.wl-cta:hover .wl-check { transform: none; }
+  .hero .cta.wl-cta .wl-check { width: 22px; height: 22px; }
+  .hero .cta.wl-cta .wl-tick { stroke-dasharray: 24; stroke-dashoffset: 24; animation: wlTick .48s cubic-bezier(.22,1,.36,1) .05s forwards; }
+
+  .hero .cta.wl-cta.is-loading {
+    cursor: progress;
+    min-width: 262px;
+    transform: translateY(-1px);
+    box-shadow: 0 14px 36px rgba(10,108,255,.36), 0 0 0 1px rgba(96,165,250,.35);
+    pointer-events: none;
+  }
+  .hero .cta.wl-cta.is-loading::before {
+    opacity: 1;
+    animation: wlAura 1.4s linear infinite;
+  }
+  .hero .cta.wl-cta.is-done {
+    min-width: 262px;
+    background: linear-gradient(135deg, #065f46 0%, #059669 100%);
+    box-shadow: 0 12px 28px rgba(5,150,105,.30);
+    cursor: default;
+    animation: wlPop .55s cubic-bezier(.22,1,.36,1);
+  }
+  .hero .cta.wl-cta.is-done::after {
+    background: linear-gradient(135deg, #065f46 0%, #059669 100%);
+  }
+  .hero .cta.wl-cta.is-done:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 14px 30px rgba(5,150,105,.34);
+  }
+  .wl-spark {
+    position: fixed;
+    width: 7px; height: 7px;
+    border-radius: 999px;
+    pointer-events: none;
+    z-index: 10002;
+    animation: wlSpark .78s cubic-bezier(.16,1,.3,1) forwards;
+  }
+  @keyframes wlAura { to { --wl-angle: 360deg; } }
+  @keyframes wlSpin { to { transform: rotate(360deg); } }
+  @keyframes wlSheen { 0% { left: -65%; } 100% { left: 130%; } }
+  @keyframes wlProgress { 0% { transform: scaleX(0); } 100% { transform: scaleX(1); } }
+  @keyframes wlTick { to { stroke-dashoffset: 0; } }
+  @keyframes wlPop { 0% { transform: scale(.96); } 45% { transform: scale(1.04); } 100% { transform: scale(1); } }
+  @keyframes wlSpark { 0% { opacity: 1; transform: translate(0, 0) scale(1); } 100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(.2); } }
+  @media (prefers-reduced-motion: reduce) {
+    .hero .cta.wl-cta.is-loading::before,
+    .hero .cta.wl-cta.is-loading .wl-sheen,
+    .hero .cta.wl-cta .wl-spin,
+    .hero .cta.wl-cta.is-done,
+    .wl-spark { animation: none !important; }
+  }
 </style>
-<!-- Google sign-in & Waitlist (Firebase Auth + Gmail) -->
-<script type="module" src="auth.js"></script>
 </head>
 
 <body>
@@ -444,7 +575,7 @@
         <li><a class="nav-link" href="#purchases" data-section="purchases"><span class="roll" data-text="PURCHASES"><span>PURCHASES</span></span></a></li>
       </ul>
     </nav>
-    <a class="login-btn shiny" id="loginBtn" href="login.html">LOGIN</a>
+    <a class="login-btn shiny js-mail-link" id="talkBtn" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=dumbomangames@gmail.com" target="_blank" rel="noopener noreferrer" aria-label="Talk to us on Gmail">TALK</a>
   </div>
 
   <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="smPanel">
@@ -469,7 +600,7 @@
       <li class="sm-itemWrap"><a class="sm-item" href="#purchases" data-section="purchases"><span class="sm-itemLabel">Purchases</span></a></li>
     </ul>
     <div class="sm-bottom">
-      <a class="login-btn sm-login shiny" href="login.html">LOGIN</a>
+      <a class="login-btn sm-login shiny js-mail-link" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=dumbomangames@gmail.com" target="_blank" rel="noopener noreferrer" aria-label="Talk to us on Gmail">TALK</a>
     </div>
   </aside>
 </div>
@@ -481,7 +612,16 @@
     <div>
       <h1>Five Minutes<br><span style="color:#0a6cff">to gain Knowledge</span></h1>
       <p class="lead">Answer quick quizzes, sharpen your skills and climb the global leaderboard. DumboMan turns a few spare minutes into knowledge that stays with you.</p>
-      <button class="cta" type="button" id="join">Join the Waitlist</button>
+      <button class="cta wl-cta" type="button" id="join">
+        <span class="wl-fill" aria-hidden="true"></span>
+        <span class="wl-sheen" aria-hidden="true"></span>
+        <span class="wl-inner">
+          <span class="wl-label">Join the Waitlist</span>
+          <span class="wl-icon" aria-hidden="true">
+            <svg class="wl-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+          </span>
+        </span>
+      </button>
     </div>
     <div class="people">
       <div class="avs" aria-hidden="true">
@@ -741,15 +881,15 @@
         </ul>
       </div>
       <div class="foot-col">
-        <h4>Account</h4>
+        <h4>Connect</h4>
         <ul>
-          <li><a href="login.html">Login</a></li>
-          <li><a href="login.html">Get Started</a></li>
+          <li><a class="js-mail-link" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=dumbomangames@gmail.com" target="_blank" rel="noopener noreferrer">Talk to Us</a></li>
+          <li><a href="#home">Join the Waitlist</a></li>
         </ul>
       </div>
       <div class="foot-col foot-company">
         <h4>Company</h4>
-        <a class="foot-mail" id="footMail" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=dumbomangames@gmail.com" target="_blank" rel="noopener" aria-label="Email us at dumbomangames@gmail.com">
+        <a class="foot-mail js-mail-link" id="footMail" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=dumbomangames@gmail.com" target="_blank" rel="noopener noreferrer" aria-label="Email us at dumbomangames@gmail.com">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 7 8.5-7"/></svg>
           <span>dumbomangames@gmail.com</span>
         </a>
@@ -1038,9 +1178,80 @@
 <script>
 /* Phones: open the mail app (Gmail web compose is for desktop) */
 if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
-  var m = document.getElementById('footMail');
-  m.href = 'mailto:dumbomangames@gmail.com'; m.removeAttribute('target');
+  document.querySelectorAll('.js-mail-link').forEach(function (m) {
+    m.href = 'mailto:dumbomangames@gmail.com';
+    m.removeAttribute('target');
+  });
 }
+
+/* Join the Waitlist — 4-second animated loading effect */
+(function () {
+  var btn = document.getElementById('join');
+  if (!btn) return;
+  var label = btn.querySelector('.wl-label');
+  var icon = btn.querySelector('.wl-icon');
+  var state = 'idle';
+
+  var spinnerSvg = '<svg class="wl-spin" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="rgba(255,255,255,0.22)" stroke-width="2.5"/><path d="M21 12a9 9 0 0 0-9-9" stroke="#60a5fa" stroke-width="2.8" stroke-linecap="round"/><path d="M12 17a5 5 0 0 1-5-5" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/></svg>';
+  var checkSvg = '<svg class="wl-check" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9.5" stroke="rgba(255,255,255,0.4)" stroke-width="1.8"/><path class="wl-tick" d="M7.5 12.4l3 3.1 6.2-6.8" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  function setLabel(text) {
+    if (!label || label.textContent === text) return;
+    label.classList.add('swapping');
+    setTimeout(function () {
+      label.textContent = text;
+      label.classList.remove('swapping');
+    }, 150);
+  }
+
+  function burst() {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var rect = btn.getBoundingClientRect();
+    var cx = rect.left + rect.width / 2;
+    var cy = rect.top + rect.height / 2;
+    var colors = ['#0a6cff', '#38bdf8', '#10b981', '#818cf8', '#facc15', '#34d399'];
+    for (var i = 0; i < 16; i++) {
+      var angle = (Math.PI * 2 * i) / 16 + (Math.random() - 0.5) * 0.25;
+      var dist = 54 + Math.random() * 56;
+      var sp = document.createElement('span');
+      sp.className = 'wl-spark';
+      sp.style.left = (cx - 3.5) + 'px';
+      sp.style.top = (cy - 3.5) + 'px';
+      sp.style.background = colors[i % colors.length];
+      sp.style.setProperty('--tx', (Math.cos(angle) * dist).toFixed(1) + 'px');
+      sp.style.setProperty('--ty', (Math.sin(angle) * dist).toFixed(1) + 'px');
+      document.body.appendChild(sp);
+      setTimeout(function (el) { el.remove(); }, 850, sp);
+    }
+  }
+
+  btn.addEventListener('click', function () {
+    if (state !== 'idle') return;
+    state = 'loading';
+    btn.classList.add('is-loading');
+    btn.setAttribute('aria-busy', 'true');
+    if (icon) icon.innerHTML = spinnerSvg;
+    setLabel('Joining waitlist...');
+
+    setTimeout(function () {
+      if (state === 'loading') setLabel('Reserving your spot...');
+    }, 1350);
+
+    setTimeout(function () {
+      if (state === 'loading') setLabel('Almost ready...');
+    }, 2750);
+
+    setTimeout(function () {
+      state = 'done';
+      btn.classList.remove('is-loading');
+      btn.classList.add('is-done');
+      btn.removeAttribute('aria-busy');
+      if (icon) icon.innerHTML = checkSvg;
+      setLabel('You are on the waitlist');
+      burst();
+    }, 4000);
+  });
+})();
 </script>
 <!-- ===== Purple-blue cursor: glowing dot, fading tail, trailing ring ===== -->
 <style>
